@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margin-Tool</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#172820;background:#eef3ef;font-size:16px}*{box-sizing:border-box}body{margin:0}header{background:#173d30;color:white;padding:2rem max(1.1rem,calc((100vw - 1120px)/2));border-bottom:5px solid #aeca73}h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:.3rem 0}.brand{letter-spacing:.14em;font-weight:800;color:#d4eaa9}header p{margin:.4rem 0 0;color:#e0ebe3}main{max-width:1160px;margin:auto;padding:1.2rem;display:grid;gap:1rem;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}section,aside,details{background:white;border:1px solid #cfdbd2;border-radius:14px;padding:1.2rem;margin-bottom:1rem}h2{font-size:1.25rem;margin:0 0 .7rem}p{line-height:1.5}.hint,small{color:#485d51}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;font-weight:650;font-size:.9rem}input,select,textarea,button{font:inherit}label>input,label>select,label>textarea{display:block;width:100%;margin-top:.35rem;background:#f8faf8;color:#14281f;border:1px solid #8ca296;border-radius:7px;padding:.6rem;min-height:2.7rem}select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cpath d='m2 3 6 6 6-6' fill='none' stroke='%232a5041' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .65rem center;padding-right:2rem}textarea{resize:vertical;min-height:5rem!important}small{display:block;margin-top:.3rem;line-height:1.35}aside{position:static}.hero{background:#e4efdc;padding:1rem;border-radius:9px;margin-bottom:.6rem}.hero strong{display:block;font-size:2rem}.line{display:flex;justify-content:space-between;gap:.6rem;padding:.56rem 0;border-bottom:1px solid #e0e8e1}.line strong{text-align:right}.result-delivery{background:#f1f5f8;padding:.65rem;margin-top:.75rem;border-radius:8px}.status{color:#694011;background:#fff1d6;padding:.7rem;border-radius:8px}.status.ready{background:#e4efdc;color:#17432e}summary{font-weight:700;cursor:pointer}button{border:1px solid #245440;background:#245440;color:white;padding:.6rem .9rem;border-radius:7px;cursor:pointer;margin-top:.65rem}button.secondary{background:white;color:#245440}button:disabled{opacity:.55;cursor:default}.review{margin:.65rem 0}.review input{display:inline;min-height:auto;width:auto;margin:0 .45rem 0 0}.rule{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:.6rem;align-items:end;margin-top:.7rem}.rule button{margin:0}.wide{grid-column:1/-1}:focus-visible{outline:3px solid #578960;outline-offset:2px}@media(max-width:800px){main{grid-template-columns:1fr}aside{position:static}}@media(max-width:460px){.grid,.rule{grid-template-columns:1fr}}@media print{header{color:black;background:white;padding:0}header p,.brand{color:black}main{display:block;padding:0}aside{position:static}button,details{display:none}section,aside{break-inside:auto}}
+</style>
+<style>
+[hidden]{display:none!important}fieldset{border:0;padding:0;margin:0}legend{font-weight:700;margin-bottom:.65rem}.choice{margin-bottom:1rem}.choice:last-child{margin:0}.factor{display:flex;justify-content:space-between;gap:.5rem}.factor output{font-weight:750;color:#245440;white-space:nowrap}.breakdown{padding:0;list-style:none;margin:0}.rule{grid-template-columns:minmax(0,1fr) 6.5rem}.rule input{margin:0}.hint.tight{margin:.2rem 0 .85rem}ul.guide{padding-left:1.2rem;line-height:1.55}ul.guide li{margin:.4rem 0}.actions{display:flex;flex-wrap:wrap;gap:.5rem}.hero strong{font-size:2.8rem}.line.total{font-weight:700;border-bottom:0}.status{line-height:1.45}.schedule-group{margin:1rem 0 0}.schedule-group h3{font-size:1rem;margin:.5rem 0}.schedule-group label{font-weight:500}.wide-screen{display:block}@media print{.actions{display:none}}
+.print-sheet{display:none}.factor-control{margin-bottom:1rem}.factor-control .choice{margin-bottom:.45rem}.discount-control{max-width:17rem}.page-actions{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}
+@media print{
+ @page{size:auto;margin:12mm}
+ html,body{background:white;color:black}
+ body>header,body>main{display:none!important}
+ .print-sheet{display:block;font-size:10pt}
+ .print-sheet h1{font-size:19pt;margin:0 0 .5rem}
+ .print-sheet h2{font-size:12pt;margin:.65rem 0 .2rem;break-after:avoid}
+ .print-sheet dl{margin:0}
+ .print-sheet .print-row{display:flex;justify-content:space-between;gap:1rem;padding:.15rem 0;border-bottom:1px solid #ccc;break-inside:avoid}
+ .print-sheet dd{margin:0;text-align:right}
+ .print-sheet p{margin:.3rem 0;line-height:1.3}
+}
+</style>
+<header><div class="brand">DAHLSENS</div><h1>Frame &amp; Truss Margin Ready Reckoner</h1><p>Select the sales circumstances to assess the ex-factory manufacturing margin.</p></header>
+<main>
+<div data-step="1">
+<section aria-labelledby="pricing"><h2 id="pricing">Sales circumstances</h2>
+<p class="hint tight">Choose each circumstance and use its margin dropdown to apply the scheduled rate or your own discount or increase. A 3% discount takes a 26% margin to 23%.</p>
+<div class="grid choice">
+<label>Product<select id="product"><option value="package">Frame and truss package</option><option value="roof">Roof trusses</option><option value="wall">Wall frames</option><option value="floor">Floor systems</option></select></label>
+</div>
+<div id="factors"></div>
+<div id="overlapPanel" hidden><label>Do volume and repeat-design concessions reflect distinct savings?<select id="distinct"><option value="no">Same savings or still to be verified</option><option value="yes">Distinct savings verified</option></select></label><small>Until verified, only the larger of these two concessions applies.</small></div>
+<div id="introPanel" hidden class="grid">
+<label>Introductory offer expiry<input id="expiry" type="date"></label>
+<label>Conversion objective<input id="objective" placeholder="Expected orders or volume"></label>
+</div>
+<div id="packagePanel" hidden><label>Expected incremental gross profit from other categories ($)<input id="otherProfit" type="number" min="0.01" step="0.01" placeholder="Enter gross profit supported by the opportunity"></label><small>Used to assess the concession. Excluded from this sale’s gross profit.</small></div></section>
+<details><summary>Manufacturing cost considerations</summary>
+<ul class="guide">
+<li><strong>Materials.</strong> Landed timber, plates, hardware, bought-in components and normal waste.</li>
+<li><strong>Labour and design.</strong> Cutting, setup, assembly, checking, factory loading, detailing and engineering.</li>
+<li><strong>Factory overhead.</strong> Supervision, occupancy, equipment depreciation and maintenance based on normal capacity.</li>
+<li><strong>Commercial terms.</strong> Allow for rebates, credits, quote validity and stock price exposure. Assess any whole-of-house contribution separately.</li>
+<li><strong>Delivery.</strong> Assess freight, crane, waiting and return trips separately from manufacturing.</li>
+</ul></details>
+<details><summary>Edit margin adjustment schedule</summary>
+<p class="hint">Enter the percentage-point adjustment for each option. Changes are saved in this browser. Options marked as the starting position carry zero adjustment.</p>
+<div class="grid">
+<label>Starting margin for selected product (%)<input id="productBase" type="number" min="15" max="45" step="1"></label>
+<label>Minimum ex-factory margin (%)<input id="manufacturingFloor" type="number" min="0" max="99" step="0.1" placeholder="Set approved floor"></label>
+<label>Minimum total sale margin (%)<input id="saleFloor" type="number" min="0" max="99" step="0.1" placeholder="Set approved floor"></label>
+</div><p class="hint">Each product starts at 27%. Enter the approved minimums for that product when available.</p>
+<div id="schedule"></div><button type="button" class="secondary" id="restore">Restore starting schedule</button>
+</details>
+</div>
+<aside data-step="1" aria-labelledby="assessment"><h2 id="assessment">Margin assessment</h2>
+<div class="hero"><span>Indicative ex-factory gross margin</span><strong id="result" aria-live="polite">27.0%</strong></div>
+<div class="line"><span>Base gross margin</span><strong id="baseResult">27.0%</strong></div>
+<ul id="breakdown" class="breakdown"></ul>
+<div class="line total"><span>Total adjustment</span><strong id="total">0.0%</strong></div>
+<p id="review" class="status ready" role="status"></p>
+<p class="hint">Delivery is assessed separately below.</p>
+<div class="actions"><button type="button" id="reset" class="secondary">Reset selections</button></div>
+</aside>
+<div data-step="1" class="wide page-actions"><button type="button" id="next">Next Page</button></div>
+<section data-step="2" hidden class="wide" aria-labelledby="delivery"><h2 id="delivery" tabindex="-1">Estimated delivery charge</h2>
+<p class="hint tight">All amounts exclude GST.</p>
+<div class="grid">
+<label>Full estimated delivery cost ($)<input id="deliveryCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter full cost"></label>
+<label>Percentage of full cost charged<select id="deliveryRecovery"></select></label>
+</div>
+<div class="line">Estimated delivery charge <strong id="deliveryCharge">—</strong></div>
+<div class="line">Delivery profit / loss <strong id="deliveryProfit">—</strong></div>
+</section>
+<section data-step="2" hidden class="wide" aria-labelledby="sale"><h2 id="sale">Total sale margin</h2>
+<div class="grid"><label>Full ex-factory manufacturing cost ($)<input id="manufacturingCost" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Optional for margin guidance"><small>Enter the full cost for this job, excluding delivery.</small></label>
+<label>Proposed net ex-factory sale value ($)<input id="saleValue" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Enter manufacturing sale value"><small>Enter the sale value excluding delivery and after discounts and rebates.</small></label>
+</div>
+<div class="line">Ex-factory price needed for target <strong id="targetPrice">—</strong></div>
+<div class="line">Actual ex-factory margin <strong id="actualMargin">—</strong></div>
+<div class="line"><span id="profitLabel">Manufacturing gross profit</span> <strong id="manufacturingProfit">—</strong></div>
+<div class="line">Total sale value including delivery <strong id="totalSale">—</strong></div>
+<div class="line">Total gross profit <strong id="totalProfit">—</strong></div>
+<div class="hero"><span>Total gross margin on sale</span><strong id="totalMargin" aria-live="polite">—</strong></div>
+<p id="saleStatus" class="hint" role="status"></p><div id="approvalStatus" class="status" role="status"></div><div class="page-actions"><button type="button" id="back" class="secondary">Previous Page</button><button type="button" id="print">Print / Save PDF</button></div>
+</section>
+</main>
+<article class="print-sheet" id="printSheet" aria-label="Margin assessment print summary"></article>
+<script>
+'use strict';
+const factors = [
+ {id:'customer', label:'Customer and sales arrangement', options:[
+  ['Standard single build',0,'Use the standard position for a single job.'],
+  ['Repeat builder without committed volume',0,'Use order history as context. Apply a volume concession only where volume is committed.'],
+  ['High-volume multi-build client',0,'Select the volume commitment below to reflect the strength of the commitment.'],
+  ['Contracted client agreement',0,'Check the agreed rates, review dates, rebates and escalation terms. Agreed pricing governs where applicable.'],
+  ['New builder or strategic account',0,'If a concession is justified, select an introductory offer under Commercial opportunity.']
+ ]},
+ {id:'volume',label:'Volume commitment',options:[
+  ['One build or volume uncommitted',0,'Forecast orders carry zero volume concession.'],
+  ['Committed multi-build programme',-1,'Check that the committed work, dates and scope are documented.'],
+  ['Committed high-volume programme',-2,'Use where the volume is documented and sufficient to justify the concession.']
+ ]},
+ {id:'complexity',label:'Design and production complexity',options:[
+  ['Standard design and production',0,'Standard detailing, labour and waste assumptions.'],
+  ['Repeat design with verified savings',-1,'Use where repeat details, setup or runs generate savings beyond those already reflected in cost or another adjustment.'],
+  ['Complex or custom work',2,'Allow for residual complexity risk beyond the labour, material and engineering already in cost.']
+ ]},
+ {id:'capacity',label:'Factory capacity and lead time',options:[
+  ['Normal capacity and lead time',0,'Normal production schedule.'],
+  ['Spare capacity and flexible dates',-1,'Check that the work fits available production time and contributes after incremental costs.'],
+  ['Rush order or constrained capacity',2,'Assess competing work and the value of the production time required.']
+ ]},
+ {id:'terms',label:'Payment and commercial risk',options:[
+  ['Standard terms and price validity',0,'Apply standard credit and quote validity.'],
+  ['Extended terms or firm price hold',1,'Consider financing or timber price exposure still carried by the business.'],
+  ['Material credit or pricing exposure',2,'Review with Finance where exposure exceeds standard terms.']
+ ]},
+ {id:'opportunity',label:'Commercial opportunity',options:[
+  ['Standard sale',0,'Use the standard position.'],
+  ['Time-limited introductory offer',-1,'Enter an expiry date and a conversion objective.'],
+  ['Whole-of-house opportunity',-1,'Enter the expected incremental gross profit from other categories.']
+ ]}
+];
+const key = 'dahlsens-ready-reckoner-v1';
+const byId = id => document.getElementById(id);
+const selections = new Map();
+const recovery = byId('deliveryRecovery');
+for(let rate=0;rate<=100;rate+=10) recovery.add(new Option(rate+'%',rate));
+recovery.value='100';
+const dollars = new Intl.NumberFormat('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+function cash(value) {
+ return value === null ? '—' : (value<0?'−':'')+'$'+dollars.format(Math.abs(value)/100);
+}
+function entered(id) {
+ const input=byId(id);
+ return input.value!=='' && input.validity.valid ? input.valueAsNumber : null;
+}
+function toCents(value) {
+ return value===null ? null : Math.round(value*100);
+}
+function updateSale(rate,policy) {
+ const deliveryCost=toCents(entered('deliveryCost'));
+ const sale=toCents(entered('saleValue'));
+ const manufacturingCost=toCents(entered('manufacturingCost'));
+ const charge=deliveryCost===null?null:Math.round(deliveryCost*Number(recovery.value)/100);
+ const deliveryProfit=charge===null?null:charge-deliveryCost;
+ const actual=manufacturingCost!==null && sale!==null;
+ const invalidCost=!byId('manufacturingCost').validity.valid;
+ const profit=actual?sale-manufacturingCost:sale!==null && rate!==null && !invalidCost?Math.round(sale*rate/100):null;
+ const targetPrice=manufacturingCost!==null && rate!==null?Math.ceil(manufacturingCost/(1-rate/100)-1e-8):null;
+ const totalSale=sale!==null && charge!==null?sale+charge:null;
+ const totalProfit=totalSale!==null && profit!==null?profit+deliveryProfit:null;
+ const totalRate=totalProfit===null?null:100*totalProfit/totalSale;
+ const actualRate=actual?100*profit/sale:null;
+ for(const [id,value] of Object.entries({deliveryCharge:charge,deliveryProfit,manufacturingProfit:profit,totalSale,totalProfit,targetPrice})) {
+  byId(id).textContent=cash(value);
+ }
+ byId('actualMargin').textContent=actual?percentage(actualRate):'—';
+ byId('profitLabel').textContent=actual?'Actual manufacturing gross profit':'Estimated manufacturing gross profit at target';
+ byId('totalMargin').textContent=totalRate===null?'—':percentage(totalRate);
+ byId('saleStatus').textContent=['deliveryCost','manufacturingCost','saleValue'].some(id=>!byId(id).validity.valid)
+  ?'Check the entered amounts. Use up to two decimal places.'
+  :totalRate===null?'Enter the proposed ex-factory sale value and full delivery cost. Enter zero delivery cost for pickup.'
+  :actual?'Combined margin uses the proposed sale price and entered manufacturing and delivery costs.'
+  :'Estimated combined margin assumes the target manufacturing margin is achieved. Enter manufacturing cost to check the proposed price.';
+ const notes=[];
+ let breach=false;
+ function check(label,floor,value,revenue,grossProfit,estimated) {
+  if(floor===null || value===null || value>=floor-1e-8) return;
+  breach=true;
+  const gap=revenue===null || grossProfit===null?null:Math.ceil(revenue*floor/100-grossProfit-1e-8);
+  notes.push(label+' below '+percentage(floor)+(gap===null?'.':' ('+cash(gap)+' '+(estimated?'estimated ':'')+'gross profit shortfall at this sale value).'));
+ }
+ check(actual?'Actual ex-factory margin':'Target ex-factory margin',policy.manufacturing,actual?actualRate:rate,sale,profit,!actual);
+ check(actual?'Actual total sale margin':'Estimated total sale margin',policy.sale,totalRate,totalSale,totalProfit,!actual);
+ if(actual && targetPrice!==null && sale<targetPrice) notes.push('The proposed ex-factory price is '+cash(targetPrice-sale)+' below the target price.');
+ if(policy.manufacturing===null || policy.sale===null) notes.push('Set both approved minimum margins in the adjustment schedule to check for approval.');
+ if(!actual && !breach && policy.manufacturing!==null && policy.sale!==null) notes.push('Enter manufacturing cost and proposed price to check actual margins.');
+ if(actual && totalRate===null && policy.sale!==null) notes.push('Enter delivery cost to check the total sale margin.');
+ const status=byId('approvalStatus');
+ status.classList.toggle('ready',notes.length===0);
+ status.textContent=(breach?'Approval required under the entered minimums. ':'')+(notes.join(' ')||'Both entered minimum margins are met.');
+}
+const policyKey='dahlsens-margin-product-policy-v1';
+let policies={};
+try {
+ const saved=JSON.parse(localStorage.getItem(policyKey));
+ if(saved && typeof saved==='object' && !Array.isArray(saved)) policies=saved;
+} catch {}
+const product=byId('product');
+function productPolicy() {
+ return {base:27,manufacturing:null,sale:null,...policies[product.value]};
+}
+function displayPolicy(resetBase) {
+ const policy=productPolicy();
+ byId('productBase').value=policy.base;
+ byId('manufacturingFloor').value=policy.manufacturing??'';
+ byId('saleFloor').value=policy.sale??'';
+ if(resetBase) base.value=String(policy.base);
+}
+let overrides = {};
+try {
+ const saved = JSON.parse(localStorage.getItem(key));
+ if (saved && typeof saved === 'object' && !Array.isArray(saved)) overrides = saved;
+} catch {}
+const base = document.createElement('select');
+base.id = 'base';
+for (const rate of [15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45]) {
+ base.add(new Option(rate + '%',rate));
+}
+base.value = '27';
+const baseLabel=document.createElement('label');
+baseLabel.className='choice';
+baseLabel.append('Base gross margin',base);
+byId('factors').append(baseLabel);
+const points = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1) + '%';
+const percentage = value => value.toFixed(1) + '%';
+function adjustment(factor,index) {
+ const manual = selections.get(factor.id)?.discount.value;
+ if (manual && manual !== 'schedule') return Number(manual);
+ return scheduledAdjustment(factor,index);
+}
+function scheduledAdjustment(factor,index) {
+ const saved = overrides[factor.id + ':' + index];
+ return index && Number.isFinite(saved) && Math.abs(saved)<=15 ? saved : factor.options[index][1];
+}
+for (const factor of factors) {
+ const label = document.createElement('label');
+ label.className = 'choice';
+ const heading = document.createElement('span');
+ heading.className = 'factor';
+ const delta = document.createElement('output');
+ heading.append(factor.label,delta);
+ const select = document.createElement('select');
+ select.setAttribute('aria-label',factor.label);
+ const hint = document.createElement('small');
+ hint.id = factor.id+'-hint';
+ select.setAttribute('aria-describedby',hint.id);
+ factor.options.forEach(([title],index)=>select.add(new Option(title,index)));
+ label.append(heading,select,hint);
+ const wrapper=document.createElement('div');
+ wrapper.className='factor-control';
+ const rateLabel=document.createElement('label');
+ rateLabel.className='discount-control';
+ const discount=document.createElement('select');
+ discount.setAttribute('aria-label',factor.label+' margin adjustment');
+ discount.add(new Option('Use scheduled adjustment','schedule'));
+ discount.add(new Option('0% adjustment','0'));
+ for(let step=1;step<=30;step++) discount.add(new Option(step/2+'% discount',-step/2));
+ for(let step=1;step<=30;step++) discount.add(new Option(step/2+'% increase',step/2));
+ rateLabel.append('Margin adjustment',discount);
+ wrapper.append(label,rateLabel);
+ byId('factors').append(wrapper);
+ selections.set(factor.id,{select,discount,delta,hint});
+ function changed() {
+  if(factor.id==='volume'||factor.id==='complexity') byId('distinct').value='no';
+  calculate();
+ }
+ select.addEventListener('change',()=>{discount.value='schedule'; changed();});
+ discount.addEventListener('change',changed);
+}
+function addBreakdown(label,rate) {
+ const li=document.createElement('li');
+ li.className='line';
+ const title=document.createElement('span');
+ title.textContent=label;
+ const amount=document.createElement('strong');
+ amount.textContent=points(rate);
+ li.append(title,amount);
+ byId('breakdown').append(li);
+}
+function calculate() {
+ const volume=selections.get('volume').select;
+ const complexity=selections.get('complexity').select;
+ const volumeRate=adjustment(factors.find(f=>f.id==='volume'),Number(volume.value));
+ const complexityRate=adjustment(factors.find(f=>f.id==='complexity'),Number(complexity.value));
+ const overlap=volumeRate<0 && complexityRate<0 && complexity.value==='1';
+ const distinct=byId('distinct');
+ if(!overlap) distinct.value='no';
+ byId('overlapPanel').hidden=!overlap;
+ const excluded=overlap && distinct.value!=='yes'?(volumeRate<=complexityRate?'complexity':'volume'):null;
+ const opportunity=selections.get('opportunity').select.value;
+ byId('introPanel').hidden=opportunity!=='1';
+ byId('packagePanel').hidden=opportunity!=='2';
+ const expiry=byId('expiry').value;
+ const now=new Date();
+ const today=String(now.getFullYear())+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ const holdIntro=opportunity==='1' && (!expiry || expiry<today || !byId('objective').value.trim());
+ const packageRate=adjustment(factors.find(f=>f.id==='opportunity'),Number(opportunity));
+ const cost=entered('manufacturingCost');
+ const holdPackage=opportunity==='2' && entered('otherProfit')===null;
+ let total=0;
+ let concessionCount=0;
+ let contracted=false;
+ byId('breakdown').replaceChildren();
+ for (const factor of factors) {
+  const {select,delta,hint}=selections.get(factor.id);
+  const index=Number(select.value);
+  const configured=adjustment(factor,index);
+  const held=factor.id===excluded || (factor.id==='opportunity' && (holdIntro || holdPackage));
+  const rate=held && configured<0?0:configured;
+  delta.textContent=held && configured<0?'Concession held':points(rate);
+  hint.textContent=factor.options[index][2];
+  total+=rate;
+  if(rate) addBreakdown(factor.label,rate);
+  if(rate<0) concessionCount++;
+  if(factor.id==='customer' && index===3) contracted=true;
+ }
+ const starting=Number(base.value);
+ const result=starting+total;
+ byId('baseResult').textContent=percentage(starting);
+ byId('total').textContent=points(total);
+ const valid=result>0 && result<100;
+ byId('result').textContent=valid?percentage(result):'Review adjustments';
+ const policy=productPolicy();
+ updateSale(valid?result:null,policy);
+ const messages=[];
+ if(excluded) messages.push('Only the larger volume or repeat-design concession has been applied.');
+ if(holdIntro) messages.push('Enter a current expiry and a conversion objective to apply introductory pricing.');
+ if(holdPackage) messages.push('Enter the expected gross profit from other categories to apply the whole-of-house concession.');
+ if(opportunity==='2' && !holdPackage && valid && cost!==null && packageRate<0 && result-packageRate<100) {
+  const concession=cost/(1-(result-packageRate)/100)-cost/(1-result/100);
+  if(entered('otherProfit')<concession) messages.push('Expected gross profit from other categories is less than the manufacturing price concession ('+cash(toCents(concession))+').');
+ }
+ if(!valid) messages.push('Adjust the settings to bring the margin between 0% and 100%.');
+ if(contracted) messages.push('Check the agreement for the price or margin that applies.');
+ if(concessionCount>1) messages.push('Multiple concessions selected. Check that each is supported by a distinct benefit.');
+ 
+ const review=byId('review');
+ review.classList.toggle('ready',messages.length===0);
+ review.textContent=messages.join(' ') || 'Use the indicated margin as a guide for these sales circumstances.';
+}
+function saveSchedule() {
+ try {localStorage.setItem(key,JSON.stringify(overrides));} catch {}
+}
+function renderSchedule() {
+ const panel=byId('schedule');
+ panel.replaceChildren();
+ for(const factor of factors) {
+  const group=document.createElement('div');
+  group.className='schedule-group';
+  const heading=document.createElement('h3');
+  heading.textContent=factor.label;
+  group.append(heading);
+  factor.options.forEach(([title],index)=>{
+   if(index===0) return;
+   const row=document.createElement('label');
+   row.className='rule';
+   row.append(title);
+   const input=document.createElement('input');
+   Object.assign(input,{type:'number',min:'-15',max:'15',step:'0.5',value:String(scheduledAdjustment(factor,index)),required:true});
+   input.setAttribute('aria-label',title+' adjustment in percentage points');
+   input.addEventListener('change',()=>{
+    if(!input.checkValidity()) {
+     input.reportValidity();
+     input.value=String(scheduledAdjustment(factor,index));
+     return;
+    }
+    overrides[factor.id+':'+index]=input.valueAsNumber;
+    saveSchedule(); calculate();
+   });
+   row.append(input);group.append(row);
+  });
+  panel.append(group);
+ }
+}
+base.addEventListener('change',calculate);
+recovery.addEventListener('change',calculate);
+byId('distinct').addEventListener('change',calculate);
+product.addEventListener('change',()=>{displayPolicy(true); calculate();});
+for(const [id,field] of [['productBase','base'],['manufacturingFloor','manufacturing'],['saleFloor','sale']]) {
+ const input=byId(id);
+ input.addEventListener('change',()=>{
+  if(!input.validity.valid || (field==='base' && input.value==='')) {displayPolicy(false); return;}
+  policies[product.value]={...productPolicy(),[field]:entered(id)};
+  try {localStorage.setItem(policyKey,JSON.stringify(policies));} catch {}
+  displayPolicy(field==='base'); calculate();
+ });
+}
+for(const id of ['deliveryCost','saleValue','manufacturingCost','expiry','objective','otherProfit']) byId(id).addEventListener('input',calculate);
+byId('reset').addEventListener('click',()=>{
+ base.value=String(productPolicy().base);
+ byId('distinct').value='no';
+ for(const {select,discount} of selections.values()) {select.value='0'; discount.value='schedule';}
+ calculate();
+});
+byId('restore').addEventListener('click',()=>{
+ if(!window.confirm('Restore the starting margin adjustments?')) return;
+ overrides={};saveSchedule();renderSchedule();calculate();
+});
+function showPage(page) {
+ for(const section of document.querySelectorAll('[data-step]')) section.hidden=section.dataset.step!==String(page);
+ window.scrollTo(0,0);
+ byId(page===2?'delivery':'pricing').focus({preventScroll:true});
+}
+byId('pricing').tabIndex=-1;
+byId('next').addEventListener('click',()=>showPage(2));
+byId('back').addEventListener('click',()=>showPage(1));
+function printSummary() {
+ const sheet=byId('printSheet');
+ const title=document.createElement('h1');
+ title.textContent='Dahlsens Frame & Truss Margin Assessment';
+ sheet.replaceChildren(title);
+ function group(title,rows) {
+  const heading=document.createElement('h2');
+  heading.textContent=title;
+  const list=document.createElement('dl');
+  for(const [label,value] of rows) {
+   const row=document.createElement('div');
+   row.className='print-row';
+   const term=document.createElement('dt');
+   const detail=document.createElement('dd');
+   term.textContent=label;
+   detail.textContent=value;
+   row.append(term,detail);
+   list.append(row);
+  }
+  sheet.append(heading,list);
+ }
+ const value=id=>byId(id).textContent;
+ const inputMoney=id=>cash(toCents(entered(id)));
+ group('Sales circumstances',[
+  ['Product',product.selectedOptions[0].text],
+  ...factors.map(factor=>{
+   const {select,delta}=selections.get(factor.id);
+   return [factor.label,select.selectedOptions[0].text+' · '+delta.textContent];
+  }),
+  ['Base gross margin',value('baseResult')],
+  ['Total adjustment',value('total')],
+  ['Indicative ex-factory gross margin',value('result')]
+ ]);
+ group('Delivery and total sale (excluding GST)',[
+  ['Full estimated delivery cost',inputMoney('deliveryCost')],
+  ['Delivery cost recovered',recovery.selectedOptions[0].text],
+  ['Estimated delivery charge',value('deliveryCharge')],
+  ['Delivery profit / loss',value('deliveryProfit')],
+  ['Manufacturing cost',inputMoney('manufacturingCost')],
+  ['Proposed ex-factory sale value',inputMoney('saleValue')],
+  ['Ex-factory price needed for target',value('targetPrice')],
+  ['Actual ex-factory margin',value('actualMargin')],
+  [value('profitLabel'),value('manufacturingProfit')],
+  ['Total sale value including delivery',value('totalSale')],
+  ['Total gross profit',value('totalProfit')],
+  ['Total gross margin on sale',value('totalMargin')]
+ ]);
+ for(const id of ['review','saleStatus','approvalStatus']) {
+  const note=document.createElement('p');
+  note.textContent=value(id);
+  sheet.append(note);
+ }
+}
+window.addEventListener('beforeprint',printSummary);
+byId('print').addEventListener('click',()=>{printSummary(); window.print();});
+renderSchedule();
+displayPolicy(true);
+calculate();
+</script>
+</html>
