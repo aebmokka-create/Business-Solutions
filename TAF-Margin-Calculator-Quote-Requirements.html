@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAF First Margin Calculator</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,-apple-system,sans-serif;color:#142b35;background:#eef3f4;line-height:1.5}
+body{margin:0}
+header{background:#102c37;color:white;padding:29px max(22px,calc((100vw - 1100px)/2));border-bottom:5px solid #4fc7ad}
+h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,4vw,2.55rem);line-height:1.13;letter-spacing:-.035em}
+header p{margin-top:8px;color:#bcd6da}
+main{max-width:1140px;margin:0 auto;padding:24px 20px 45px;display:grid;grid-template-columns:1fr 1.04fr;gap:20px;align-items:start}
+form,section{background:#fff;border:1px solid #ccdadd;border-radius:16px;padding:20px;min-width:0}
+fieldset{border:0;border-bottom:1px solid #dce6e7;margin:0 0 16px;padding:0 0 16px;min-width:0}
+legend{font-weight:750;font-size:1.14rem;margin-bottom:8px;padding:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+label{display:grid;align-content:start;gap:4px;font-weight:620;font-size:.91rem}
+input:not([type=checkbox]),select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #a9bfc3;border-radius:8px;color:#142b35;background:#fbfdfd;min-height:44px}
+input:disabled{opacity:.55}
+select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #219d88;outline-offset:2px}
+small,.note{color:#45616a;font-size:.87rem;font-weight:400}
+fieldset p{margin-top:7px}
+.toggle{display:flex;align-items:center;gap:9px;min-height:44px}
+.toggle input{width:22px;height:22px;accent-color:#096653}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+button,.button{min-height:44px;display:inline-flex;align-items:center;font:inherit;font-weight:680;padding:9px 13px;border:1px solid #a9bfc3;border-radius:9px;background:#fff;color:#143b42;text-decoration:none;cursor:pointer}
+.primary{color:#fff;background:#096653;border-color:#096653}
+h2{font-size:1.25rem}
+#summary{margin-top:14px;font-variant-numeric:tabular-nums}
+.quote-highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:8px;margin:0}
+.quote-highlights div{background:#eef7f5;border:1px solid #d0e4df;border-radius:10px;padding:10px;min-width:0}
+.quote-highlights div:first-child{background:#102c37;color:white;border-color:#102c37}
+.quote-highlights dt{font-size:.84rem;font-weight:650;line-height:1.3}
+.quote-highlights dd{margin:4px 0 0;font-size:1.25rem;font-weight:780;letter-spacing:-.025em;overflow-wrap:anywhere}
+#summary h3{font-size:.95rem;margin:14px 0 0;padding:6px 9px;background:#edf3f4;border-radius:6px}
+.quote-rows{margin:0}
+.quote-rows div{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start;gap:10px;padding:6px 9px;border-bottom:1px solid #e3ecee;font-size:.92rem}
+.quote-rows dd{margin:0;text-align:right;font-weight:660;overflow-wrap:anywhere}
+#summary .note{margin-top:12px}
+#message{margin-top:8px;min-height:1.4em;color:#45616a}
+#error{color:#9a2114;font-weight:650}
+.priority{background:#edf6f4;border:1px solid #c8ded9;border-radius:10px;padding:12px}
+.priority legend{padding:0 5px}
+.optional{font-weight:400;color:#45616a}
+[hidden]{display:none!important}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+@media(max-width:375px){.fields{grid-template-columns:1fr}main{padding:14px 10px}form,section{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>TAF First Margin Calculator</h1><p>Price truss and frame jobs using the hourly rate of the plant doing the work.</p></header>
+<main>
+<form id="quote">
+<fieldset class="priority"><legend>First Margin and profit</legend><label class="toggle"><input name="useTarget" type="checkbox" checked> Apply Required First Margin to Set Quote</label>
+<label>Required First Margin to Set Quote (%)<input name="target" type="number" inputmode="decimal" min="0" max="99.99" step=".01" required value="18"></label>
+<div class="fields">
+<label>Company First Margin floor (%)<input name="floor" type="number" inputmode="decimal" min="0" max="99.99" step=".01" required value="17"></label>
+<label>Target job profit markup (%)<input name="profit" type="number" inputmode="decimal" min="0" step=".01" required value="4"><small>Applied to direct job costs plus allocated plant costs.</small></label>
+</div>
+<p class="note">When enabled, the desired margin sets an additional minimum. The quote uses the highest price required to cover plant costs and target profit, meet the company floor or achieve the required First Margin.</p></fieldset>
+<fieldset><legend>Quote details</legend><div class="fields">
+<label>TAF location<select name="location"><option value="">Select plant location</option><optgroup label="Victoria"><option>Bairnsdale</option><option>Ballarat</option><option>Craigieburn</option><option>Shepparton</option><option>Steel Truss &amp; Frame</option><option>Traralgon</option></optgroup><optgroup label="New South Wales"><option>Macarthur</option><option>Ulladulla</option><option>Wagga Wagga</option><option>Wyong</option></optgroup><optgroup label="Australian Capital Territory"><option>TrussMe</option></optgroup></select></label>
+<label>Salesperson<input name="salesperson" type="text" maxlength="100" placeholder="Enter salesperson name"></label>
+<label>Client <span class="optional">(optional)</span><input name="clientName" type="text" maxlength="100" placeholder="Enter client name"></label>
+</div></fieldset>
+<fieldset><legend>Direct Job Costs <span id="cost-provider">provided by Plant</span></legend><div class="fields">
+<label>Timber and components ($)<input name="materials" type="number" inputmode="decimal" min="0" step=".01" required value="36000"></label>
+<label>Other job costs ($)<input name="other" type="number" inputmode="decimal" min="0" step=".01" required value="5000"></label>
+</div></fieldset>
+<fieldset><legend>Plant costs and hours</legend><div class="fields">
+<label>Annual fixed plant costs ($)<input name="fixed" type="number" inputmode="decimal" min="0" step=".01" required value="1200000"></label>
+<label>Annual variable plant costs ($)<input name="variable" type="number" inputmode="decimal" min="0" step=".01" required value="800000"></label>
+<label>Annual productive hours<input name="annualHours" type="number" inputmode="decimal" min=".01" step=".01" required value="4000"></label>
+<label>Estimated Job Hours <span id="hours-provider" class="optional">provided by Plant</span><input name="jobHours" type="number" inputmode="decimal" min="0" step=".01" required value="14"></label>
+</div><p class="note">Use realistic production hours at the planned workload. Count each cost once across job costs and plant costs.</p></fieldset>
+
+<fieldset><legend>Quote discounts</legend><div class="fields">
+<label>Client status <span class="optional">(optional)</span><select name="clientStatus"><option value="">Select client status</option><option value="0">Standard single build</option><option value="1">Repeat builder without committed volume</option><option value="2">High-volume multi-build client</option><option value="3">Contracted client agreement</option><option value="4">New builder or strategic account</option></select></label>
+<label>Client tier discount (%)<input name="client" type="number" inputmode="decimal" min="0" max="99.99" step=".01" required value="2"><small>Enter the rate applicable to the selected client status.</small></label>
+<label>Early-fill plant capacity discount (%)<input name="capacity" type="number" inputmode="decimal" min="0" max="99.99" step=".01" required value="1"><small>Use when the job fills plant capacity early. Enter 0% otherwise.</small></label>
+</div></fieldset>
+</form>
+<section aria-labelledby="summary-heading">
+<h2 id="summary-heading">Final quote summary</h2>
+<p id="error" role="status" hidden></p>
+<div id="summary"></div>
+<div class="actions" id="actions"><a id="email" class="button primary">Open email draft</a><button id="copy" type="button">Copy summary</button></div>
+<p id="message" class="note" role="status"></p>
+</section>
+</main>
+<script>
+'use strict';
+const form = document.querySelector('#quote');
+const field = name => form.elements.namedItem(name);
+const summary = document.querySelector('#summary');
+const actions = document.querySelector('#actions');
+const error = document.querySelector('#error');
+const message = document.querySelector('#message');
+
+const rateScale = 10000n;
+const rounded = (amount, divisor) => (amount + divisor / 2n) / divisor;
+const ceil = (amount, divisor) => (amount + divisor - 1n) / divisor;
+const max = (a, b) => a > b ? a : b;
+const decimal = value => {
+  const negative = value < 0n;
+  const absolute = negative ? -value : value;
+  return (negative ? '−' : '') + (absolute / 100n).toLocaleString('en-AU') + '.' + String(absolute % 100n).padStart(2,'0');
+};
+const money = value => '$' + decimal(value);
+const pct = value => decimal(value) + '%';
+const input = name => {
+  const value = field(name).value.trim();
+  const match = /^(\d*)(?:\.(\d{0,2}))?$/.exec(value);
+  if (!match || !value || !/\d/.test(value) || value.length > 18) {
+    throw new Error('Enter a value with up to two decimal places for every required field.');
+  }
+  return BigInt(match[1] || '0') * 100n + BigInt((match[2] || '').padEnd(2,'0'));
+};
+const priceAtMargin = (cost, margin) => ceil(cost * rateScale, rateScale - margin);
+const marginAtPrice = (cost, price) => price ? pct(rounded((price - cost) * rateScale, price)) : 'Unavailable';
+
+function applyDiscounts(start, client, capacity) {
+  const clientDiscount = rounded(start * client, rateScale);
+  const subtotal = start - clientDiscount;
+  const capacityDiscount = rounded(subtotal * capacity, rateScale);
+  return {clientDiscount, subtotal, capacityDiscount, final: subtotal - capacityDiscount};
+}
+
+function startingPrice(minimum, client, capacity) {
+  let low = minimum;
+  let high = ceil((minimum + 1n) * rateScale ** 2n, (rateScale - client) * (rateScale - capacity));
+  while (low < high) {
+    const middle = (low + high) / 2n;
+    if (applyDiscounts(middle, client, capacity).final < minimum) low = middle + 1n;
+    else high = middle;
+  }
+  return low;
+}
+
+function quoteValues() {
+  const materials = input('materials');
+  const other = input('other');
+  const direct = materials + other;
+  const fixed = input('fixed');
+  const variable = input('variable');
+  const plantAnnual = fixed + variable;
+  const annualHours = input('annualHours');
+  const jobHours = input('jobHours');
+  const profitMarkup = input('profit');
+  const floor = input('floor');
+  const target = field('useTarget').checked ? input('target') : null;
+  const client = input('client');
+  const capacity = input('capacity');
+  // Retain the precision of the annual cost-to-hours ratio until the job cost is rounded.
+  const hourly = rounded(plantAnnual * 100n, annualHours);
+  const plantCost = rounded(plantAnnual * jobHours, annualHours);
+  const breakEven = direct + plantCost;
+  const profitTarget = rounded(breakEven * profitMarkup, rateScale);
+  const profitPrice = breakEven + profitTarget;
+  const floorPrice = priceAtMargin(direct, floor);
+  const desiredPrice = target === null ? null : priceAtMargin(direct, target);
+  const minimum = max(max(profitPrice, floorPrice), desiredPrice ?? 0n);
+  if (!minimum) throw new Error('Enter job costs, allocated plant costs or a target profit to calculate First Margin.');
+  const start = startingPrice(minimum, client, capacity);
+  const {clientDiscount, subtotal, capacityDiscount, final} = applyDiscounts(start, client, capacity);
+  return [
+    ['', [
+      ['Final product selling price', money(final)],
+      ['Quoted First Margin', marginAtPrice(direct, final)],
+      ['Job profit after allocated plant cost', money(final - breakEven)],
+    ]],
+    ['Quote details', [
+      ['TAF location', field('location').value.trim() || 'Not entered'],
+      ['Salesperson', field('salesperson').value.trim() || 'Not entered'],
+      ...(field('clientName').value.trim() ? [['Client', field('clientName').value.trim()]] : []),
+      ...(field('clientStatus').value === '' ? [] : [['Client status', field('clientStatus').selectedOptions[0].textContent]]),
+    ]],
+    ['Direct Job Costs provided by ' + (field('location').value || 'Plant'), [
+      ['Timber and components', money(materials)],
+      ['Other job costs', money(other)],
+      ['Total direct job costs', money(direct)],
+    ]],
+    ['Plant costs and capacity', [
+      ['Annual fixed plant costs', money(fixed)],
+      ['Annual variable plant costs', money(variable)],
+      ['Total annual plant costs', money(plantAnnual)],
+      ['Annual productive plant hours', decimal(annualHours)],
+      ['Average plant cost per hour', money(hourly)],
+      ['Estimated Job Hours provided by ' + (field('location').value || 'Plant'), decimal(jobHours)],
+      ['Plant cost to recover', money(plantCost)],
+      ['Break-even product price', money(breakEven)],
+      ['Break-even First Margin', marginAtPrice(direct, breakEven)],
+    ]],
+    ['Margin and profit thresholds', [
+      ['Target job profit markup', pct(profitMarkup)],
+      ['Target job profit', money(profitTarget)],
+      ['First Margin needed for plant cost and target profit', money(plantCost + profitTarget)],
+      ['Price to cover plant costs and target profit', money(profitPrice)],
+      ['Company First Margin floor', pct(floor)],
+      ['Price at company floor', money(floorPrice)],
+      ['Required First Margin to Set Quote', (target === null ? 'Off' : pct(target))],
+      ...(desiredPrice === null ? [] : [['Price at required First Margin', money(desiredPrice)]]),
+      ['Minimum final product price', money(minimum)],
+    ]],
+    ['Quote and discounts', [
+      ['Starting product quote', money(start)],
+      ['Client tier discount (' + pct(client) + ')', money(clientDiscount)],
+      ['Price after client tier discount', money(subtotal)],
+      ['Early-fill plant capacity discount (' + pct(capacity) + ')', money(capacityDiscount)],
+      ['Quoted First Margin dollars', money(final - direct)],
+    ]],
+  ];
+}
+
+const quoteTitle = 'TAF First Margin | Final quote';
+const quoteNote = 'Product prices exclude GST. Freight is charged separately.';
+let finalSummary = '';
+
+function renderSummary(groups) {
+  const fragment = document.createDocumentFragment();
+  for (const [title, entries] of groups) {
+    if (title) {
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      fragment.append(heading);
+    }
+    const list = document.createElement('dl');
+    list.className = title ? 'quote-rows' : 'quote-highlights';
+    for (const [label, value] of entries) {
+      const row = document.createElement('div');
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label;
+      description.textContent = value;
+      row.append(term, description);
+      list.append(row);
+    }
+    fragment.append(list);
+  }
+  const note = document.createElement('p');
+  note.className = 'note';
+  note.textContent = quoteNote;
+  fragment.append(note);
+  summary.replaceChildren(fragment);
+}
+
+function update() {
+  const provider = 'provided by ' + (field('location').value || 'Plant');
+  document.querySelector('#cost-provider').textContent = provider;
+  document.querySelector('#hours-provider').textContent = provider;
+  field('target').disabled = !field('useTarget').checked;
+  message.textContent = '';
+  try {
+    if (!form.checkValidity()) throw new Error('Complete the required fields. Hours must be positive for annual capacity and percentages must be below 100%.');
+    const groups = quoteValues();
+    renderSummary(groups);
+    const sections = groups.map(([title, entries]) => [
+      ...(title ? [title] : []),
+      ...entries.map(([label, value]) => label + ': ' + value)
+    ].join('\n'));
+    finalSummary = [quoteTitle, ...sections, quoteNote].join('\n\n');
+    document.querySelector('#email').href = 'mailto:?subject=' + encodeURIComponent(quoteTitle) +
+      '&body=' + encodeURIComponent(finalSummary.replace(/\n/g,'\r\n'));
+    summary.hidden = actions.hidden = false;
+    error.hidden = true;
+  } catch (problem) {
+    finalSummary = '';
+    summary.replaceChildren();
+    summary.hidden = actions.hidden = true;
+    error.textContent = problem.message;
+    error.hidden = false;
+  }
+}
+
+
+form.addEventListener('input', update);
+form.addEventListener('change', update);
+form.addEventListener('submit', event => event.preventDefault());
+document.querySelector('#copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(finalSummary);
+    message.textContent = 'Summary copied.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(summary);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    message.textContent = 'Summary selected. Choose Copy to copy it.';
+  }
+});
+update();
+</script>
+</body>
+</html>
